@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", sans-serif;
+  --font-display: "Anton", sans-serif;
+  --font-mono: "Space Mono", monospace;
+}
+
+:root {
+  --bg: #0a0b08;
+  --surface: #15170f;
+  --surface-2: #1c1f14;
+  --line: rgb(42 199 89 / 18%);
+  --accent: #2ac759;
+  --accent-dark: #22b34c;
+  --spice: #ff5a36;
+  --text: #f3f3e8;
+  --muted: #8b8f7a;
+  --header-bg: rgb(10 11 8 / 85%);
+  --overlay-bg: rgb(0 0 0 / 72%);
+  --modal-bg: rgb(15 17 11 / 96%);
+  --modal-border: rgb(255 255 255 / 8%);
+  --modal-shadow: rgb(0 0 0 / 35%);
+  --ghost-border: rgb(243 243 232 / 25%);
+  --pill-border: rgb(243 243 232 / 16%);
+  --pill-border-hover: rgb(243 243 232 / 34%);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #faf9f2;
+  --surface: #ffffff;
+  --surface-2: #f2f1e6;
+  --line: rgb(31 158 74 / 22%);
+  --accent: #1f9e4a;
+  --accent-dark: #188039;
+  --spice: #e0451f;
+  --text: #181a12;
+  --muted: #6b6f5c;
+  --header-bg: rgb(250 249 242 / 85%);
+  --overlay-bg: rgb(20 20 14 / 55%);
+  --modal-bg: rgb(255 255 255 / 98%);
+  --modal-border: rgb(20 20 14 / 8%);
+  --modal-shadow: rgb(20 20 14 / 18%);
+  --ghost-border: rgb(24 26 18 / 20%);
+  --pill-border: rgb(24 26 18 / 14%);
+  --pill-border-hover: rgb(24 26 18 / 30%);
+  color-scheme: light;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
