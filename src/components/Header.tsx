@@ -1,4 +1,5 @@
-import { For, type JSX } from 'solid-js';
+import { For, Show, type JSX } from 'solid-js';
+import { FiMoon, FiSun } from 'solid-icons/fi';
 import type { Language, Theme, Translation } from '../types/domain';
 import { Container } from './ui';
 
@@ -48,7 +49,9 @@ export const Header = (props: HeaderProps): JSX.Element => (
             class="grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)] text-[var(--accent)] transition hover:-translate-y-0.5 hover:border-[var(--accent)]"
             onClick={props.onThemeChange}
           >
-            {props.theme === 'dark' ? '☀' : '☾'}
+            <Show when={props.theme === 'dark'} fallback={<FiMoon size={17} />}>
+              <FiSun size={17} />
+            </Show>
           </button>
         </div>
       </div>

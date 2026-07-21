@@ -1,4 +1,4 @@
-import { createEffect, createSignal, type JSX } from 'solid-js';
+import { createEffect, createSignal, onMount, type JSX } from 'solid-js';
 import { BranchesSection } from './components/BranchesSection';
 import { DeliveryModal } from './components/DeliveryModal';
 import { Footer } from './components/Footer';
@@ -13,10 +13,18 @@ const languages = ['ru', 'kk', 'en'] as const satisfies readonly Language[];
 const themes = ['light', 'dark'] as const satisfies readonly Theme[];
 
 export default function App(): JSX.Element {
-  const preferredTheme: Theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   const [language, setLanguage] = createSignal<Language>(readStorage('bp-lang', 'ru', languages));
-  const [theme, setTheme] = createSignal<Theme>(readStorage('bp-theme', preferredTheme, themes));
+  // Start on the light theme by default; if the visitor has not picked a theme
+  // yet, follow their device preference on mount (may switch to dark).
+  const hasStoredTheme = themes.includes(localStorage.getItem('bp-theme') as Theme);
+  const [theme, setTheme] = createSignal<Theme>(readStorage('bp-theme', 'light', themes));
   const [isDeliveryModalOpen, setDeliveryModalOpen] = createSignal(false);
+
+  onMount(() => {
+    if (!hasStoredTheme && matchMedia('(prefers-color-scheme: dark)').matches) {
+      setTheme('dark');
+    }
+  });
 
   const copy = () => translations[language()];
 
@@ -28,12 +36,19 @@ export default function App(): JSX.Element {
 
   createEffect(() => {
     document.documentElement.dataset.theme = theme();
-    writeStorage('bp-theme', theme());
   });
+
+  // Persist only an explicit choice, so unset visitors keep following their
+  // device preference on every visit until they toggle the theme themselves.
+  const toggleTheme = (): void => {
+    const next: Theme = theme() === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    writeStorage('bp-theme', next);
+  };
 
   return (
     <>
-      <Header language={language()} theme={theme()} copy={copy()} onLanguageChange={setLanguage} onThemeChange={() => setTheme(theme() === 'dark' ? 'light' : 'dark')} />
+      <Header language={language()} theme={theme()} copy={copy()} onLanguageChange={setLanguage} onThemeChange={toggleTheme} />
       <main>
         <Hero copy={copy()} onYandexClick={() => setDeliveryModalOpen(true)} />
         <SocialSection copy={copy()} />

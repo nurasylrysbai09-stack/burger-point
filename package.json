@@ -10,6 +10,7 @@
     "check": "tsc -b --pretty false"
   },
   "dependencies": {
+    "solid-icons": "^1.2.0",
     "solid-js": "^1.9.9"
   },
   "devDependencies": {

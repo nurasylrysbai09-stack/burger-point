@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, onMount, type JSX } from 'solid-js';
+import { createEffect, createSignal, onCleanup, onMount, type JSX } from 'solid-js';
 import type { Branch, Language } from '../types/domain';
 
 declare global {
@@ -32,13 +32,7 @@ export const BranchMap = (props: BranchMapProps): JSX.Element => {
   let map: MapInstance | undefined;
   let marker: MarkerInstance | undefined;
   let container!: HTMLDivElement;
-
-  const update = (): void => {
-    if (!map || !marker) return;
-    const position: [number, number] = [props.branch.lat, props.branch.lng];
-    map.setView(position, 17);
-    marker.setLatLng(position).bindPopup(props.branch.name[props.language]).openPopup();
-  };
+  const [ready, setReady] = createSignal(false);
 
   onMount(() => {
     const start = (): void => {
@@ -47,6 +41,9 @@ export const BranchMap = (props: BranchMapProps): JSX.Element => {
         const position: [number, number] = [props.branch.lat, props.branch.lng];
         map = window.DG.map(container.id, { center: position, zoom: 17 });
         marker = window.DG.marker(position).addTo(map).bindPopup(props.branch.name[props.language]).openPopup();
+        // Flip the reactive flag so `update` re-runs and syncs to whatever
+        // branch is active by the time the async 2GIS script finishes loading.
+        setReady(true);
       });
     };
 
@@ -63,7 +60,15 @@ export const BranchMap = (props: BranchMapProps): JSX.Element => {
     document.head.append(script);
   });
 
-  createEffect(update);
+  // Tracks `ready()`, `props.branch` and `props.language`, so it fires both when
+  // the map first becomes ready and on every subsequent branch/language change.
+  createEffect(() => {
+    if (!ready() || !map || !marker) return;
+    const position: [number, number] = [props.branch.lat, props.branch.lng];
+    map.setView(position, 17);
+    marker.setLatLng(position).bindPopup(props.branch.name[props.language]).openPopup();
+  });
+
   onCleanup(() => map?.remove());
 
   return <div id="burger-point-map" ref={container} class="h-[420px] w-full bg-[var(--surface)]" />;
